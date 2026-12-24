@@ -1,0 +1,931 @@
+{
+  "info": {
+    "_postman_id": "723a8bc1-9234-4d15-b7b3-2fc32bce59e4",
+    "name": "SpendWise API",
+    "description": "Beginner-friendly requests and automated checks for the existing SpendWise Express API. Select the SpendWise Local environment before running requests. Register and login requests capture the real data.token response field; protected expenses routes inherit Bearer {{token}}. Expense IDs are captured from data.expense.id. The optional second-user setup is used to verify owner-only access. Authentication requires a MongoDB-backed test account. See api-testing/README.md for setup, execution order, and backend capabilities.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "pm.test('API response is valid JSON', function () {",
+          "  pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+          "  pm.expect(pm.response.json()).to.be.an('object');",
+          "});",
+          "pm.test('API response includes a boolean success field', function () {",
+          "  pm.expect(pm.response.json().success).to.be.a('boolean');",
+          "});"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "description": "Public availability endpoint. No authentication is required.",
+      "item": [
+        {
+          "name": "GET Health Check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/health",
+            "description": "Confirms the Express API is responding. Public endpoint; no authentication required."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Returns HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Returns JSON with success true and the health message', function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+                  "  pm.expect(body.success).to.eql(true);",
+                  "  pm.expect(body.message).to.eql('SpendWise API is running');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Authentication",
+      "description": "Registration and login are public. Get Current User requires a valid JWT. The second-user requests provision a separate account so owner-only expense access can be tested; the second token is kept in its own environment variable.",
+      "item": [
+        {
+          "name": "POST Register",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Charan\",\n  \"email\": \"charan.test@example.com\",\n  \"password\": \"{{testPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/auth/register",
+            "description": "Creates the Charan test account and captures data.token. The backend returns 201 with data.user and data.token. Set testPassword locally in the selected environment; it is intentionally not included in this export."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Returns HTTP 201', function () { pm.response.to.have.status(201); });",
+                  "pm.test('Returns registration success and a user', function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.success).to.eql(true);",
+                  "  pm.expect(body.message).to.eql('Registration successful');",
+                  "  pm.expect(body.data.user).to.include({ name: 'Charan', email: 'charan.test@example.com' });",
+                  "});",
+                  "pm.test('Saves the returned JWT to the token environment variable', function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.data.token).to.be.a('string').and.not.empty;",
+                  "  pm.environment.set('token', body.data.token);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST Login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"charan.test@example.com\",\n  \"password\": \"{{testPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/auth/login",
+            "description": "Authenticates the Charan test account and captures data.token. Run after registration or for an account already present in the database. Public endpoint."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Returns HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Returns login success and the Charan user', function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.success).to.eql(true);",
+                  "  pm.expect(body.message).to.eql('Login successful');",
+                  "  pm.expect(body.data.user).to.include({ name: 'Charan', email: 'charan.test@example.com' });",
+                  "});",
+                  "pm.test('Saves the returned JWT to the token environment variable', function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.data.token).to.be.a('string').and.not.empty;",
+                  "  pm.environment.set('token', body.data.token);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET Get Current User",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/auth/me",
+            "description": "Returns the authenticated user's safe public fields. Requires Bearer {{token}}."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Returns HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Returns the authenticated Charan user without a password', function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.success).to.eql(true);",
+                  "  pm.expect(body.data.user).to.include({ name: 'Charan', email: 'charan.test@example.com' });",
+                  "  pm.expect(body.data.user).not.to.have.property('password');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST Register - Invalid Email",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Charan\",\n  \"email\": \"not-an-email\",\n  \"password\": \"{{testPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/auth/register",
+            "description": "Negative validation case. A malformed email is rejected with HTTP 400 before account creation. Public endpoint."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Returns HTTP 400 for an invalid email', function () { pm.response.to.have.status(400); });",
+                  "pm.test('Returns a JSON validation error', function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.success).to.eql(false);",
+                  "  pm.expect(body.message).to.include('Enter a valid email address');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST Register - Duplicate Account",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Charan\",\n  \"email\": \"charan.test@example.com\",\n  \"password\": \"{{testPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/auth/register",
+            "description": "Negative case for the existing Charan account. Run after POST Register or against an already-registered account. The controller returns HTTP 409 with Email already registered."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Returns HTTP 409 for a duplicate account', function () { pm.response.to.have.status(409); });",
+                  "pm.test('Returns the duplicate-registration error', function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.success).to.eql(false);",
+                  "  pm.expect(body.message).to.eql('Email already registered');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST Login - Incorrect Password",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"charan.test@example.com\",\n  \"password\": \"{{testPassword}}-incorrect\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/auth/login",
+            "description": "Negative case. Appends a suffix to the configured test password so the account password does not match. Public endpoint."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Returns HTTP 401 for incorrect credentials', function () { pm.response.to.have.status(401); });",
+                  "pm.test('Returns the generic credential error without a token', function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.success).to.eql(false);",
+                  "  pm.expect(body.message).to.eql('Invalid email or password');",
+                  "  pm.expect(body).not.to.have.property('data');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET Current User - Missing JWT",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [],
+            "url": "{{baseUrl}}/api/auth/me",
+            "description": "Negative authentication case. Sends no Authorization header and expects HTTP 401. No authentication is supplied."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Returns HTTP 401 when the JWT is missing', function () { pm.response.to.have.status(401); });",
+                  "pm.test('Returns the authentication-required error', function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.success).to.eql(false);",
+                  "  pm.expect(body.message).to.eql('Authentication required');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET Current User - Invalid JWT",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "invalid.token.value",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [],
+            "url": "{{baseUrl}}/api/auth/me",
+            "description": "Negative authentication case. Sends a deliberately malformed token and expects HTTP 401. No valid user token is required."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Returns HTTP 401 for an invalid JWT', function () { pm.response.to.have.status(401); });",
+                  "pm.test('Returns the invalid-or-expired-token error', function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.success).to.eql(false);",
+                  "  pm.expect(body.message).to.eql('Invalid or expired token');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST Register - Other User Test Fixture",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Charan\",\n  \"email\": \"charan.owner-check@example.com\",\n  \"password\": \"{{testPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/auth/register",
+            "description": "Creates a second Charan test account for the cross-user expense test. On later collection runs the account may already exist; HTTP 409 is accepted here, and the next request logs it in. Keeps its JWT in otherUserToken, leaving the main token unchanged. Public endpoint."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Returns HTTP 201 for a new fixture or 409 if it already exists', function () {",
+                  "  pm.expect([201, 409]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Returns JSON and the expected registration outcome', function () {",
+                  "  const body = pm.response.json();",
+                  "  if (pm.response.code === 201) {",
+                  "    pm.expect(body.success).to.eql(true);",
+                  "    pm.expect(body.message).to.eql('Registration successful');",
+                  "    pm.expect(body.data.user.email).to.eql('charan.owner-check@example.com');",
+                  "    pm.expect(body.data.token).to.be.a('string').and.not.empty;",
+                  "    pm.environment.set('otherUserToken', body.data.token);",
+                  "  } else {",
+                  "    pm.expect(body.success).to.eql(false);",
+                  "    pm.expect(body.message).to.eql('Email already registered');",
+                  "  }",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST Login - Other User Test Fixture",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"charan.owner-check@example.com\",\n  \"password\": \"{{testPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/auth/login",
+            "description": "Logs in the second test fixture and saves its JWT in otherUserToken for the cross-user ownership check. Does not overwrite the primary token. Public endpoint."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Returns HTTP 200 for the second test account', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Returns login success and captures the second user JWT', function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.success).to.eql(true);",
+                  "  pm.expect(body.message).to.eql('Login successful');",
+                  "  pm.expect(body.data.user.email).to.eql('charan.owner-check@example.com');",
+                  "  pm.expect(body.data.token).to.be.a('string').and.not.empty;",
+                  "  pm.environment.set('otherUserToken', body.data.token);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Expenses",
+      "description": "All expense endpoints require a valid Bearer JWT and are scoped to the current user. This folder inherits Bearer {{token}}. The collection follows a usable sequence: create an expense, read/filter it, update it, run negative and cross-user checks, then delete it.",
+      "auth": {
+        "type": "bearer",
+        "bearer": [
+          {
+            "key": "token",
+            "value": "{{token}}",
+            "type": "string"
+          }
+        ]
+      },
+      "item": [
+        {
+          "name": "POST Create Expense",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Lunch\",\n  \"amount\": 150,\n  \"category\": \"Food\",\n  \"date\": \"2026-12-23\",\n  \"paymentMethod\": \"UPI\",\n  \"notes\": \"Lunch with friends\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/expenses",
+            "description": "Creates an expense using supported fields and saves the returned data.expense.id to expenseId. Requires Bearer {{token}}. The backend stores amount as paise internally and returns amount in the API response."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Returns HTTP 201', function () { pm.response.to.have.status(201); });",
+                  "pm.test('Returns the created Lunch expense', function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.success).to.eql(true);",
+                  "  pm.expect(body.message).to.eql('Expense added successfully');",
+                  "  pm.expect(body.data.expense).to.include({ title: 'Lunch', amount: 150, category: 'Food', paymentMethod: 'UPI', notes: 'Lunch with friends' });",
+                  "});",
+                  "pm.test('Saves the created expense id for later requests', function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.data.expense.id).to.be.a('string').and.not.empty;",
+                  "  pm.environment.set('expenseId', body.data.expense.id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET Get All Expenses",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/expenses",
+            "description": "Lists the authenticated user's expenses and pagination metadata. Requires Bearer {{token}}."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Returns HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Returns an expenses array and pagination data', function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.success).to.eql(true);",
+                  "  pm.expect(body.data.expenses).to.be.an('array');",
+                  "  pm.expect(body.data.pagination).to.include.all.keys('total', 'page', 'limit', 'totalPages');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET Get Single Expense",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/expenses/{{expenseId}}",
+            "description": "Gets the expense identified by expenseId. Run POST Create Expense first. An expense owned by another user is returned as 404. Requires Bearer {{token}}."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Returns HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Returns the saved expense details', function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.success).to.eql(true);",
+                  "  pm.expect(body.data.expense.id).to.eql(pm.environment.get('expenseId'));",
+                  "  pm.expect(body.data.expense.title).to.eql('Lunch');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET Filter Expenses by Category",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/expenses?category=Food",
+            "description": "Filters the authenticated user's expenses by a supported category. Valid categories are Food, Travel, Shopping, Bills, Health, Education, and Other. Requires Bearer {{token}}."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Returns HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Every returned expense has the requested category', function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.success).to.eql(true);",
+                  "  pm.expect(body.data.expenses).to.be.an('array');",
+                  "  pm.expect(body.data.expenses.every(function (expense) { return expense.category === 'Food'; })).to.eql(true);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET Search Expenses",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/expenses?search=Lunch",
+            "description": "Searches the authenticated user's expense titles (case-insensitive). Requires Bearer {{token}}."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Returns HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Returns only matching expense titles', function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.success).to.eql(true);",
+                  "  pm.expect(body.data.expenses).to.be.an('array');",
+                  "  pm.expect(body.data.expenses.every(function (expense) { return /Lunch/i.test(expense.title); })).to.eql(true);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET Filter Expenses by Date",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/expenses?startDate=2026-12-23&endDate=2026-12-23",
+            "description": "Filters expenses inclusively between the supplied startDate and endDate. Requires Bearer {{token}}."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Returns HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Returns expenses and pagination for the date range', function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.success).to.eql(true);",
+                  "  pm.expect(body.data.expenses).to.be.an('array');",
+                  "  pm.expect(body.data.pagination).to.include.all.keys('total', 'page', 'limit', 'totalPages');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET Expenses with Pagination",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/expenses?page=1&limit=10",
+            "description": "Requests the first page with ten results. Backend permits page >= 1 and limit from 1 to 100. Requires Bearer {{token}}."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Returns HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Returns the requested page and pagination shape', function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.success).to.eql(true);",
+                  "  pm.expect(body.data.expenses).to.be.an('array');",
+                  "  pm.expect(body.data.pagination).to.include({ page: 1, limit: 10 });",
+                  "  pm.expect(body.data.pagination).to.include.all.keys('total', 'totalPages');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PATCH Update Expense",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 200,\n  \"notes\": \"Updated lunch expense\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/expenses/{{expenseId}}",
+            "description": "Partially updates the saved expense. The backend PATCH schema supports amount and notes, among other optional expense fields. Requires Bearer {{token}} and a valid owned expenseId."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Returns HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Returns the updated expense', function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.success).to.eql(true);",
+                  "  pm.expect(body.message).to.eql('Expense updated successfully');",
+                  "  pm.expect(body.data.expense.id).to.eql(pm.environment.get('expenseId'));",
+                  "  pm.expect(body.data.expense.amount).to.eql(200);",
+                  "  pm.expect(body.data.expense.notes).to.eql('Updated lunch expense');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST Create Expense - Negative Amount",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Invalid Amount Test\",\n  \"amount\": -1,\n  \"category\": \"Food\",\n  \"date\": \"2026-12-23\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/expenses",
+            "description": "Negative validation case. The API requires a positive amount and returns HTTP 400 for this request. Requires Bearer {{token}}."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Returns HTTP 400 for a negative amount', function () { pm.response.to.have.status(400); });",
+                  "pm.test('Returns the positive-amount validation message', function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.success).to.eql(false);",
+                  "  pm.expect(body.message).to.include('Amount must be greater than zero');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST Create Expense - Invalid Category",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Invalid Category Test\",\n  \"amount\": 25,\n  \"category\": \"Transport\",\n  \"date\": \"2026-12-23\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/expenses",
+            "description": "Negative validation case. Transport is not one of this backend's categories; allowed values are Food, Travel, Shopping, Bills, Health, Education, and Other. Expects HTTP 400. Requires Bearer {{token}}."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Returns HTTP 400 for an unsupported category', function () { pm.response.to.have.status(400); });",
+                  "pm.test('Returns a JSON validation message', function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.success).to.eql(false);",
+                  "  pm.expect(body.message).to.be.a('string').and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET Expense - Invalid ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/expenses/not-an-object-id",
+            "description": "Negative validation case. The route requires a 24-character hexadecimal expense ID and returns HTTP 400 for this malformed ID. Requires Bearer {{token}}."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Returns HTTP 400 for a malformed expense id', function () { pm.response.to.have.status(400); });",
+                  "pm.test('Returns the invalid-id validation message', function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.success).to.eql(false);",
+                  "  pm.expect(body.message).to.eql('Invalid expense ID');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET Expense - Nonexistent ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/expenses/000000000000000000000000",
+            "description": "Negative resource lookup case. Uses a syntactically valid ObjectId that should not exist and expects HTTP 404. Requires Bearer {{token}}."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Returns HTTP 404 for a nonexistent expense', function () { pm.response.to.have.status(404); });",
+                  "pm.test('Returns the expense-not-found error', function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.success).to.eql(false);",
+                  "  pm.expect(body.message).to.eql('Expense not found');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET Expense - Another User's Expense",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{otherUserToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [],
+            "url": "{{baseUrl}}/api/expenses/{{expenseId}}",
+            "description": "Negative authorization/ownership case. Uses otherUserToken to access the primary user's expense. The backend filters by authenticated owner and intentionally returns HTTP 404, not 403. Run after creating the main user's expense and the second-user fixture."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Returns HTTP 404 when another user requests the expense', function () { pm.response.to.have.status(404); });",
+                  "pm.test('Does not disclose another user\\'s expense', function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.success).to.eql(false);",
+                  "  pm.expect(body.message).to.eql('Expense not found');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "DELETE Delete Expense",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/expenses/{{expenseId}}",
+            "description": "Deletes the expense created earlier in this run. The API returns HTTP 200 with a success message. Run last because the expense will no longer be available. Requires Bearer {{token}}."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Returns HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Returns the delete confirmation', function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.success).to.eql(true);",
+                  "  pm.expect(body.message).to.eql('Expense deleted successfully');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
