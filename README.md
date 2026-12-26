@@ -126,11 +126,11 @@ The profile page displays the authenticated user's account information.
 
 **Successful Authentication**
 
-![Postman Login](docs/screenshots/postman-login.png)
+![Postman Login](docs/screenshots/postman-login.jpeg)
 
 **Expense Creation**
 
-![Postman Expense Creation](docs/screenshots/postman-expense.png)
+![Postman Expense Creation](docs/screenshots/postman-expense.jpeg)
 
 **Unauthorized API Access**
 
