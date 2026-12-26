@@ -1,51 +1,140 @@
+ 
 # SpendWise – Personal Expense Management System
 
-SpendWise is a full-stack personal expense management application built using the MERN stack. It helps users record and manage expenses, organize spending by category, set monthly budgets, and understand their spending patterns through an analytics dashboard.
+**SpendWise** is a MERN-stack personal finance management application that helps users record daily expenses, organize transactions, manage monthly budgets, and understand their spending through an interactive financial dashboard.
 
-The application provides user authentication, expense management, budget tracking, and visual financial insights through a responsive interface.
+The application provides a centralized interface for tracking personal finances, monitoring category-wise spending, and making better financial decisions.
+
+---
+
+## Table of Contents
+
+- [Features](#features)
+- [Screenshots](#screenshots)
+- [Technology Stack](#technology-stack)
+- [Application Architecture](#application-architecture)
+- [Project Structure](#project-structure)
+- [Getting Started](#getting-started)
+- [Environment Variables](#environment-variables)
+- [API Documentation](#api-documentation)
+- [Testing and Validation](#testing-and-validation)
+- [Code0 AI Development Experience](#code0-ai-development-experience)
+- [Known Limitations](#known-limitations)
+- [Future Improvements](#future-improvements)
+- [Author](#author)
+
+---
 
 ## Features
 
 ### 1. User Authentication
 - User registration and login.
-- JWT-based authentication.
 - Password hashing using bcrypt.
-- Protected API endpoints.
+- JWT-based authentication.
+- Protected API routes.
 - User-specific data access.
+- Logout functionality.
 
-### 2. Expense Management
+### 2. Financial Dashboard
+- Displays total expenses.
+- Shows transaction count.
+- Calculates average transaction amount.
+- Visualizes category-wise spending.
+- Displays monthly spending trends.
+- Shows recently recorded transactions.
+
+### 3. Expense Management
 - Add new expenses.
-- View recorded expenses.
-- Update existing expenses.
+- View all recorded transactions.
+- Edit existing expenses.
 - Delete expenses.
-- Organize expenses by category.
-- Validate expense inputs.
+- Categorize transactions.
+- Record payment methods, dates, and notes.
+- Validate expense amounts and input fields.
 
-### 3. Budget Management
-- Create monthly category budgets.
-- View existing budgets.
-- Update budget limits.
-- Delete budgets.
+### 4. Monthly Budget Management
+- Create monthly budgets by category.
+- View category-wise spending.
+- Track total budget and total spent.
+- Calculate remaining budget.
+- Monitor budget utilization.
+- Edit and delete budgets.
 - Prevent duplicate budgets for the same category and period.
-- Calculate spending against budget limits.
 
-### 4. Analytics Dashboard
-- View total expenses.
-- View transaction count.
-- Calculate average transaction amount.
-- Analyze expenses by category.
-- View monthly spending trends.
-- Visualize financial information using charts.
+### 5. User Profile
+- View registered name and email.
+- Display account information.
+- Access profile details through a dedicated page.
 
-### 5. Security and Validation
-- JWT authentication middleware.
-- Password hashing with bcrypt.
+### 6. Security and Validation
+- JWT-protected endpoints.
+- Password hashing.
 - Request validation using Zod.
-- Protected routes.
 - User-specific database queries.
 - Centralized error handling.
+- Authentication rate limiting.
 - Security headers using Helmet.
-- API rate limiting for authentication endpoints.
+- CORS configuration.
+
+---
+
+## Screenshots
+
+The following screenshots demonstrate the application's main workflows.
+
+> Replace the placeholder image paths with actual screenshots saved inside the `docs/screenshots/` directory.
+
+### 1. Authentication
+
+**Login Page**
+
+![SpendWise Login](docs/screenshots/login.png)
+
+**Registration Page**
+
+![SpendWise Registration](docs/screenshots/register.png)
+
+### 2. Dashboard
+
+![SpendWise Dashboard](docs/screenshots/dashboard.png)
+
+The dashboard provides an overview of financial activity, including total expenses, transaction count, average transaction amount, spending distribution, and monthly trends.
+
+### 3. Expense Management
+
+![SpendWise Expenses](docs/screenshots/expenses.png)
+
+Users can add, view, edit, and delete their expense records.
+
+**Add / Edit Expense**
+
+![SpendWise Add Expense](docs/screenshots/add-expense.png)
+
+### 4. Budget Management
+
+![SpendWise Budgets](docs/screenshots/budgets.png)
+
+Users can create monthly spending limits and monitor category-wise budget utilization.
+
+### 5. User Profile
+
+![SpendWise Profile](docs/screenshots/profile.png)
+
+The profile page displays the authenticated user's account information.
+
+### 6. API Testing
+
+**Successful Authentication**
+
+![Postman Login](docs/screenshots/postman-login.png)
+
+**Expense Creation**
+
+![Postman Expense Creation](docs/screenshots/postman-expense.png)
+
+**Unauthorized API Access**
+
+![Postman Unauthorized Access](docs/screenshots/postman-unauthorized.png)
 
 ---
 
@@ -53,20 +142,20 @@ The application provides user authentication, expense management, budget trackin
 
 | Layer | Technologies |
 |---|---|
-| Frontend | React.js, JavaScript, HTML, CSS |
-| Build Tool | Vite |
+| Frontend | React 19, Vite |
+| Routing | React Router DOM |
+| API Communication | Axios |
+| Charts | Recharts |
+| Icons | Lucide React |
 | Backend | Node.js, Express.js |
 | Database | MongoDB |
 | ODM | Mongoose |
-| Authentication | JSON Web Token (JWT) |
-| Password Security | bcryptjs |
+| Authentication | JWT, bcryptjs |
 | Validation | Zod |
+| Security | Helmet, CORS, Express Rate Limit |
+| Testing | Node.js Test Runner, Supertest |
 | API Testing | Postman |
-| Automated Testing | Node.js Test Runner, Supertest |
-| Charts | Recharts |
-| HTTP Client | Axios |
-| Icons | Lucide React |
-| Version Control | Git and GitHub |
+| Development Tools | VS Code, Code0, Git, GitHub |
 
 ---
 
@@ -75,43 +164,51 @@ The application provides user authentication, expense management, budget trackin
 SpendWise follows a client-server architecture.
 
 ```text
-                 SpendWise
-                     |
-          +----------+----------+
-          |                     |
-      Frontend                Backend
-       React.js              Node.js
-          |                     |
-        Vite                 Express.js
-          |                     |
-       Axios              Middleware
-          |                     |
-          +---------- API ------+
-                                |
-                         Controllers
-                                |
-                           Mongoose
-                                |
-                            MongoDB
+                 USER
+                   |
+                   v
+          REACT FRONTEND
+             (Vite)
+                   |
+             Axios Requests
+                   |
+                   v
+          EXPRESS REST API
+                   |
+          Authentication
+          Validation
+          Middleware
+                   |
+                   v
+             CONTROLLERS
+                   |
+                   v
+             MONGOOSE ODM
+                   |
+                   v
+               MONGODB
 ```
 
 ### Architecture Overview
 
 **Frontend**
-- React components manage the user interface.
-- React Router handles application navigation.
-- Axios communicates with backend APIs.
-- Recharts displays financial analytics.
+- Provides the user interface.
+- Handles navigation and application state.
+- Sends API requests using Axios.
+- Displays dashboard charts and financial information.
 
 **Backend**
-- Express.js handles HTTP requests.
-- Routes define API endpoints.
-- Controllers implement application logic.
-- Middleware handles authentication, validation, and errors.
+- Exposes REST API endpoints.
+- Handles authentication and authorization.
+- Validates incoming requests.
+- Processes expense and budget operations.
+- Returns structured JSON responses.
 
 **Database**
-- MongoDB stores user, expense, and budget information.
-- Mongoose provides schemas, models, and database operations.
+- Stores user accounts.
+- Stores expense records.
+- Stores monthly budgets.
+- Maintains user-specific records.
 
 ---
 
@@ -124,12 +221,11 @@ SpendWise/
 │   ├── public/
 │   ├── src/
 │   │   ├── components/
+│   │   ├── context/
+│   │   ├── hooks/
 │   │   ├── pages/
 │   │   ├── services/
-│   │   ├── context/
-│   │   ├── assets/
 │   │   └── ...
-│   ├── .env
 │   ├── package.json
 │   └── vite.config.js
 │
@@ -144,18 +240,13 @@ SpendWise/
 │   │   ├── validators/
 │   │   ├── app.js
 │   │   └── server.js
-│   │
 │   ├── tests/
-│   │   ├── authValidator.test.js
-│   │   └── health.test.js
-│   │
-│   ├── .env
-│   └── package.json
+│   ├── package.json
+│   └── .env.example
 │
 ├── api-testing/
 │
-├── src/
-│
+├── .vscode/
 ├── .gitignore
 ├── package.json
 └── README.md
@@ -163,15 +254,18 @@ SpendWise/
 
 ---
 
-## Installation and Setup
+## Getting Started
+
+Follow these steps to run SpendWise locally.
 
 ### Prerequisites
 
-Install the following before running the application:
+Install the following:
 
 - Node.js and npm
-- MongoDB or MongoDB Atlas account
+- MongoDB Atlas account or a compatible MongoDB instance
 - Git
+- VS Code
 
 ### 1. Clone the Repository
 
@@ -185,299 +279,341 @@ Navigate to the project directory:
 cd Spendwise
 ```
 
-### 2. Backend Setup
-
-Navigate to the server directory:
+### 2. Install Backend Dependencies
 
 ```bash
 cd server
-```
-
-Install dependencies:
-
-```bash
 npm install
 ```
 
-Create a `.env` file inside the `server` directory.
+### 3. Configure Backend Environment
 
-Add the following configuration:
+Create a `.env` file inside the `server/` directory.
 
-```env
-PORT=5000
-MONGO_URI=your_mongodb_connection_string
-JWT_SECRET=your_secure_jwt_secret
-CLIENT_URL=http://localhost:5173
-```
+Use the environment variables described below.
 
-Replace the MongoDB connection string and JWT secret with your own values.
+### 4. Start the Backend
 
-Start the backend development server:
+From the `server/` directory:
 
 ```bash
 npm run dev
 ```
 
-The backend runs at:
+The backend runs on:
 
 ```text
 http://localhost:5000
 ```
 
-### 3. Frontend Setup
-
-Open another terminal and navigate to the client directory:
-
-```bash
-cd SpendWise/client
-```
-
-Install dependencies:
-
-```bash
-npm install
-```
-
-Create a `.env` file inside the `client` directory:
-
-```env
-VITE_API_URL=http://localhost:5000/api
-```
-
-Start the frontend:
-
-```bash
-npm run dev
-```
-
-The frontend runs at:
-
-```text
-http://localhost:5173
-```
-
-### 4. Verify the Backend
-
-Open the following URL in your browser:
+Health check:
 
 ```text
 http://localhost:5000/api/health
 ```
 
-A successful response indicates that the backend API is running.
+### 5. Install Frontend Dependencies
+
+Open another terminal:
+
+```bash
+cd SpendWise/client
+npm install
+```
+
+### 6. Start the Frontend
+
+```bash
+npm run dev
+```
+
+The frontend is available at:
+
+```text
+http://localhost:5173
+```
+
+Open the frontend URL in your browser to use SpendWise.
 
 ---
 
-## API Overview
+## Environment Variables
 
-The backend exposes REST API endpoints for authentication, expense management, budgets, and dashboard analytics.
+Create `server/.env` with the following configuration:
 
-| Module | Base Endpoint | Purpose |
+```env
+PORT=5000
+
+MONGO_URI=your_mongodb_connection_string
+
+JWT_SECRET=your_long_random_secret_key
+
+CLIENT_URL=http://localhost:5173
+```
+
+### Environment Variable Description
+
+| Variable | Purpose |
+|---|---|
+| PORT | Backend server port |
+| MONGO_URI | MongoDB connection string |
+| JWT_SECRET | Secret used for JWT signing |
+| CLIENT_URL | Frontend origin allowed by CORS |
+
+**Important:**
+- Never commit `.env` files.
+- Never expose database credentials.
+- Never publish JWT secrets.
+- Use your own MongoDB connection string and secure JWT secret.
+
+---
+
+## API Documentation
+
+Base URL:
+
+```text
+http://localhost:5000/api
+```
+
+### Authentication APIs
+
+| Method | Endpoint | Description |
 |---|---|---|
-| Authentication | `/api/auth` | Registration, login, current user |
-| Expenses | `/api/expenses` | Expense management |
-| Budgets | `/api/budgets` | Budget management |
-| Dashboard | `/api/dashboard` | Financial analytics |
-| Health | `/api/health` | API health check |
+| POST | `/auth/register` | Register a new user |
+| POST | `/auth/login` | Authenticate a user |
+| GET | `/auth/me` | Retrieve authenticated user |
 
-Protected endpoints require a valid JWT access token in the Authorization header.
+### Expense APIs
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/expenses` | Create an expense |
+| GET | `/expenses` | Retrieve expenses |
+| PUT | `/expenses/:id` | Update an expense |
+| DELETE | `/expenses/:id` | Delete an expense |
+
+### Budget APIs
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/budgets` | Create a budget |
+| GET | `/budgets` | Retrieve budgets |
+| PUT | `/budgets/:id` | Update a budget |
+| DELETE | `/budgets/:id` | Delete a budget |
+
+### Dashboard APIs
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/dashboard/summary` | Retrieve dashboard summary |
+| GET | `/dashboard/monthly-trends` | Retrieve monthly spending trends |
+
+### Health Check
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/health` | Check backend availability |
+
+Protected endpoints require a valid JWT token:
 
 ```http
-Authorization: Bearer <your_jwt_token>
+Authorization: Bearer YOUR_JWT_TOKEN
 ```
 
 ---
 
 ## Testing and Validation
 
-Testing was performed using automated backend tests, Postman API testing, and frontend production builds.
+Testing was performed using automated backend tests and manual API and application workflows.
 
-### 1. Automated Backend Tests
+### Automated Backend Tests
 
-Run from the project root:
+Command:
 
 ```bash
 npm test
 ```
 
-The current automated test suite includes:
+Recorded test results:
 
 | Test | Result |
 |---|---|
-| Authentication schema trims and lowercases email addresses | PASS |
-| Health endpoint returns HTTP 200 | PASS |
+| Authentication schema validation | Passed |
+| Health endpoint | Passed |
+| Total automated tests | 2 passed |
+| Failed tests | 0 |
 
-**Latest verified result:**
-- Tests: 2
-- Passed: 2
-- Failed: 0
+### Frontend Production Build
 
-### 2. Manual API Testing
-
-Postman was used to verify application workflows.
-
-The following checks were reported as passing:
-
-- Expense creation, reading, updating, and deletion.
-- Budget creation, viewing, updating, and deletion.
-- Budget calculations.
-- Duplicate budget rejection.
-- Unauthorized access rejection.
-- Invalid JWT rejection.
-- User-specific expense and budget access.
-- Negative expense amount rejection.
-- Invalid category rejection.
-- Nonexistent expense handling.
-
-These are manual API checks and are separate from the automated Node.js test suite.
-
-### 3. Frontend Production Build
-
-Run inside the client directory:
+Command:
 
 ```bash
+cd client
 npm run build
 ```
 
-The latest verified production build completed successfully.
+**Result:** Production build completed successfully.
 
-### 4. Frontend Lint
+The build reported a large JavaScript bundle warning, which remains an optimization opportunity.
 
-Run inside the client directory:
+### Manual Functional Testing
 
-```bash
-npm run lint
-```
+The following workflows were manually tested:
 
-The latest local lint attempt was blocked because Windows Application Control prevented Oxlint's native binding from loading. This is an environment/tool execution issue; a successful lint result has not yet been verified.
+| Test Case | Reported Result |
+|---|---|
+| User login | Passed |
+| Expense creation | Passed |
+| Expense retrieval | Passed |
+| Expense update | Passed |
+| Expense deletion | Passed |
+| Budget creation and retrieval | Passed |
+| Budget calculations | Passed |
+| Budget update and deletion | Passed |
+| Duplicate budget rejection | Passed |
+
+### Manual Security Testing
+
+| Test Case | Reported Result |
+|---|---|
+| Expenses without JWT | 401 Unauthorized |
+| Budgets without JWT | 401 Unauthorized |
+| Dashboard without JWT | 401 Unauthorized |
+| Invalid JWT | 401 Unauthorized |
+| Cross-user expense access | Rejected |
+| Cross-user expense modification | Rejected |
+| Cross-user budget access | Rejected |
+| Negative expense amount | Rejected |
+| Invalid expense category | Rejected |
+| Nonexistent expense | 404 Not Found |
+
+> Note: The functional and security checks above were manually performed. They are not all covered by the automated test suite.
+
+### Known Testing Limitations
+
+- Automated backend test coverage is currently limited.
+- Frontend linting could not be completed because Windows Application Control blocked the Oxlint native binary.
+- Additional automated integration tests are needed for expense, budget, and authentication workflows.
 
 ---
 
-## AI Development Experience – Code0
+## Code0 AI Development Experience
 
-Code0, the VS Code AI development extension, was used during the development of SpendWise in both conversational and agent modes.
+Code0, the VS Code AI extension, was used as a development assistant during the implementation of SpendWise.
 
-It assisted with application implementation, code suggestions, debugging, and development workflows.
+It was used in both agent and chat modes to assist with frontend development, backend implementation, database integration, authentication, and debugging.
 
-The following activities summarize the development experience.
+The following activities describe how AI assistance was incorporated into development.
 
 ### Activity 1: Frontend Development
 
-**Objective:** Develop the React frontend and user interface.
-
-**Code0 assistance:**
+**AI assistance:**
 - Assisted with React component development.
-- Helped with UI implementation and frontend improvements.
-- Supported the organization of frontend functionality.
+- Helped structure application pages and navigation.
+- Assisted with dashboard and user interface implementation.
 
 **Independent verification:**
-- Tested pages and navigation in the browser.
-- Checked user interactions and application behavior.
+- Reviewed the generated code.
+- Ran the frontend locally.
+- Checked navigation and page rendering.
+- Verified application workflows manually.
 
-**Outcome:** Developed the frontend interfaces for expense management, budgets, and dashboard functionality.
+**Outcome:** Implemented a multi-page React interface for SpendWise.
 
 ### Activity 2: Backend API Development
 
-**Objective:** Implement backend functionality using Node.js and Express.js.
-
-**Code0 assistance:**
-- Assisted with Express routes and controllers.
-- Supported API implementation and request handling.
-- Helped investigate backend implementation issues.
+**AI assistance:**
+- Assisted with Express route and controller implementation.
+- Helped organize backend responsibilities.
+- Assisted with API error handling and request validation.
 
 **Independent verification:**
+- Reviewed API logic.
+- Started the backend locally.
 - Tested API endpoints using Postman.
-- Checked HTTP responses and application behavior.
 
-**Outcome:** Implemented backend API functionality for the main application modules.
+**Outcome:** Implemented REST APIs for authentication, expenses, budgets, and dashboard operations.
 
-### Activity 3: MongoDB Integration
+### Activity 3: Database Integration and Authentication
 
-**Objective:** Integrate MongoDB with the backend application.
-
-**Code0 assistance:**
-- Assisted with Mongoose model development.
-- Supported database operations and integration.
-- Helped with implementation-related database issues.
+**AI assistance:**
+- Assisted with MongoDB and Mongoose integration.
+- Helped implement authentication-related logic.
+- Assisted with JWT-based protected routes.
 
 **Independent verification:**
-- Checked database records.
-- Tested create, read, update, and delete operations.
+- Checked MongoDB connectivity.
+- Tested login and protected endpoints.
+- Verified that unauthorized requests were rejected.
 
-**Outcome:** Integrated persistent storage for application users, expenses, and budgets.
+**Outcome:** Integrated MongoDB persistence and JWT-based authentication.
 
-### Activity 4: Authentication and Security
+### Activity 4: Debugging and Troubleshooting
 
-**Objective:** Implement authentication and protect user resources.
-
-**Code0 assistance:**
-- Assisted with JWT authentication implementation.
-- Supported password hashing and protected API development.
-- Helped investigate authentication and authorization issues.
+**AI assistance:**
+- Used Code0 assistance while investigating frontend and backend issues.
+- Assisted with debugging API integration and database connectivity problems.
 
 **Independent verification:**
-- Tested registration and login.
-- Tested protected endpoints.
-- Checked invalid token handling.
-- Verified user-specific data access.
+- Inspected terminal errors and browser developer tools.
+- Tested the backend health endpoint.
+- Verified the database connection and application startup.
 
-**Outcome:** Implemented authentication and access-control functionality.
+**Outcome:** Resolved identified development issues and restored local application functionality.
 
-### Activity 5: Debugging and Testing
+### Activity 5: Testing and Validation
 
-**Objective:** Identify and resolve application issues.
-
-**Code0 assistance:**
-- Used conversational and agent-based assistance to investigate errors.
-- Reviewed suggested fixes.
-- Used assistance during frontend and backend debugging.
+**AI assistance:**
+- Assisted with reviewing application behavior and test scenarios.
+- Helped identify areas requiring further validation.
 
 **Independent verification:**
-- Reproduced issues.
-- Reviewed code changes.
-- Tested affected workflows using the browser, Postman, and terminal.
+- Ran the backend automated tests.
+- Built the frontend for production.
+- Performed manual CRUD and security testing.
 
-**Outcome:** Improved application stability and verified the affected functionality.
+**Outcome:** Verified the main application workflows and documented remaining testing limitations.
 
-### Reflection
-
-Using Code0 provided practical experience with AI-assisted software development. It helped support implementation and debugging across different layers of a MERN application.
-
-The generated suggestions and changes were reviewed and independently tested rather than accepted without verification.
+> The activities above are a retrospective summary of the development workflow, not a transcript of Code0 prompts or a claim that AI-generated code was accepted without review.
 
 ---
 
 ## Known Limitations
 
-- The current automated backend test suite has limited coverage and can be expanded.
-- Frontend lint execution is currently blocked by a Windows Application Control restriction on the local machine.
-- The production build reports a large JavaScript bundle warning, indicating an opportunity for future code splitting and performance optimization.
+- Automated test coverage needs improvement.
+- Frontend linting remains unverified due to a Windows Application Control restriction.
+- Large frontend bundle size can be optimized using code splitting and lazy loading.
+- The application currently focuses on personal expense and budget tracking.
+- Additional reporting and export capabilities are potential future improvements.
 
 ---
 
-## Future Enhancements
+## Future Improvements
 
-- Expand automated backend integration tests.
-- Add more detailed financial reports.
-- Introduce recurring expense tracking.
-- Add data export functionality.
-- Improve dashboard performance through code splitting.
-- Add additional financial insights and spending recommendations.
+- Add automated integration tests for all major APIs.
+- Introduce expense filtering, sorting, and pagination improvements.
+- Add downloadable financial reports.
+- Implement recurring expense tracking.
+- Add savings goals and financial recommendations.
+- Optimize frontend bundle size.
+- Improve responsive design and accessibility.
 
 ---
 
 ## Author
 
-**Charan Teja**
+**Charan**
 
-GitHub: [its-Charan-10](https://github.com/its-Charan-10)
-
-Project Repository: [SpendWise](https://github.com/its-Charan-10/Spendwise)
+- GitHub: [its-Charan-10](https://github.com/its-Charan-10)
+- Project Repository: [SpendWise](https://github.com/its-Charan-10/Spendwise)
 
 ---
 
-## Conclusion
+## Project Summary
 
-SpendWise demonstrates a full-stack MERN application with user authentication, expense tracking, budget management, database integration, and financial analytics.
+SpendWise demonstrates the implementation of a full-stack MERN application with authentication, database integration, REST API development, expense management, monthly budgeting, dashboard analytics, and API security.
 
-The project provided practical experience in building REST APIs, integrating MongoDB, developing React interfaces, implementing authentication, testing application workflows, and using AI-assisted development tools.
+The project was developed with AI-assisted tooling while independently reviewing, running, and testing the implemented functionality.
+
+**Built as part of the Frigga Cloud Software Developer Intern assessment.**
