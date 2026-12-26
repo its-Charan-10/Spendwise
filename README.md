@@ -1,39 +1,45 @@
-# SpendWise — Personal Expense Management System
+# SpendWise – Personal Expense Management System
 
-A full-stack personal finance management application built with the MERN stack. SpendWise helps users track daily expenses, manage monthly budgets, and understand their spending patterns through interactive dashboards and visual analytics.
+A full-stack personal finance management application built using the MERN stack. SpendWise enables users to manage daily expenses, set monthly category-wise budgets, and analyze their spending habits through an interactive dashboard.
 
-## Features
+## Overview
 
-### Authentication and Security
+Managing personal expenses manually makes it difficult to understand spending patterns and stay within budget limits.
+
+SpendWise addresses this problem by providing a centralized platform where authenticated users can record transactions, monitor budgets, and visualize financial activity.
+
+## Key Features
+
+### 1. User Authentication
 - User registration and login.
 - JWT-based authentication.
-- Password hashing with bcrypt.
-- Protected routes and authenticated API requests.
+- Password hashing using bcrypt.
+- Protected frontend routes and backend APIs.
 - User-specific data access.
 
-### Expense Management
-- Create, view, update and delete expenses.
-- Organize expenses by category.
-- Record expense details, dates and payment methods.
+### 2. Expense Management
+- Add, view, update and delete expenses.
+- Organize transactions by category.
+- Store expense descriptions, amounts, dates and payment methods.
 - View recent transactions.
 
-### Dashboard and Analytics
-- View total expenses and transaction count.
-- Calculate average transaction value.
-- Visualize spending by category.
-- Compare monthly spending trends.
-- View recent transactions.
+### 3. Financial Dashboard
+- Total expense calculation.
+- Transaction count and average transaction value.
+- Category-wise spending visualization.
+- Monthly expense trends.
+- Recent transaction overview.
 
-### Budget Management
-- Create monthly category-wise budgets.
+### 4. Budget Management
+- Create monthly budgets for expense categories.
 - Track actual spending against budget limits.
 - Calculate remaining budget and spending percentage.
 - Update and delete budgets.
 - Prevent duplicate budgets for the same category and period.
 
-### User Profile
-- View registered account information.
-- Access personal account details.
+### 5. Profile
+- View registered user information.
+- Access account details.
 
 ## Technology Stack
 
@@ -41,12 +47,24 @@ A full-stack personal finance management application built with the MERN stack. 
 |---|---|
 | Frontend | React.js, Vite, CSS |
 | Backend | Node.js, Express.js |
-| Database | MongoDB, Mongoose |
-| Authentication | JWT, bcrypt |
-| API Communication | Axios, REST API |
-| Charts | Recharts |
-| Testing | Node.js Test Runner, Supertest |
+| Database | MongoDB |
+| ODM | Mongoose |
+| Authentication | JSON Web Tokens (JWT), bcrypt |
+| API Communication | Axios, REST APIs |
+| Data Visualization | Recharts |
 | API Testing | Postman |
+| Automated Testing | Node.js Test Runner, Supertest |
+
+## Application Architecture
+
+SpendWise follows a client-server architecture:
+
+1. React frontend provides the user interface.
+2. Axios communicates with the Express REST API.
+3. Express routes and controllers process requests.
+4. JWT middleware protects authenticated endpoints.
+5. Mongoose models interact with MongoDB.
+6. MongoDB stores user, expense and budget information.
 
 ## Project Structure
 
@@ -81,9 +99,9 @@ SpendWise/
 │   └── .env.example
 │
 ├── api-testing/
-├── docs/
-├── screenshots/
+├── src/
 ├── .gitignore
+├── package.json
 └── README.md
 ```
 
@@ -91,29 +109,27 @@ SpendWise/
 
 ### Prerequisites
 
-Install the following before running the application:
-
 - Node.js and npm
-- MongoDB Atlas account or local MongoDB installation
+- MongoDB Atlas account or local MongoDB instance
 - Git
 
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/its-Charan-10/SpendWise.git
-cd SpendWise
+git clone https://github.com/its-Charan-10/Spendwise.git
+cd Spendwise
 ```
 
-### 2. Configure the backend
+### 2. Install backend dependencies
 
 ```bash
 cd server
 npm install
 ```
 
-Create a `.env` file inside the `server` directory using `.env.example` as a reference.
+Create a `.env` file inside the `server` directory using the provided `.env.example` as a reference.
 
-Configure the required variables:
+Example configuration:
 
 ```env
 PORT=5000
@@ -122,40 +138,42 @@ JWT_SECRET=your_secure_jwt_secret
 CLIENT_URL=http://localhost:5173
 ```
 
-Use your own MongoDB connection string and a strong JWT secret. Never commit `.env` files.
+Use your own MongoDB connection string and a strong JWT secret. Never commit actual environment files or credentials.
 
-### 3. Configure the frontend
+### 3. Install frontend dependencies
 
-Open another terminal:
+Open another terminal at the project root:
 
 ```bash
 cd client
 npm install
 ```
 
-Create `client/.env`:
+Create a `client/.env` file:
 
 ```env
 VITE_API_URL=http://localhost:5000/api
 ```
 
-### 4. Run the application
+### 4. Start the backend
 
-Start the backend:
+From the `server` directory:
 
 ```bash
-cd server
 npm run dev
 ```
 
-Start the frontend in a separate terminal:
+The backend runs on port `5000` by default.
+
+### 5. Start the frontend
+
+From the `client` directory:
 
 ```bash
-cd client
 npm run dev
 ```
 
-Open the local URL printed by Vite, usually:
+Open the Vite development URL, normally:
 
 ```text
 http://localhost:5173
@@ -163,21 +181,34 @@ http://localhost:5173
 
 ## API Overview
 
-The backend exposes REST API endpoints under `/api`.
+API base URL:
 
-| Module | Endpoint | Methods |
+```text
+http://localhost:5000/api
+```
+
+| Module | Endpoint | Operations |
 |---|---|---|
-| Authentication | `/api/auth` | POST, GET |
-| Expenses | `/api/expenses` | GET, POST, PATCH, DELETE |
-| Dashboard | `/api/dashboard/summary` | GET |
-| Monthly Analytics | `/api/dashboard/monthly-trends` | GET |
-| Budgets | `/api/budgets` | GET, POST, PATCH, DELETE |
+| Authentication | `/auth` | Registration, login and user authentication |
+| Expenses | `/expenses` | Create, read, update and delete |
+| Dashboard | `/dashboard/summary` | Financial summary |
+| Monthly Analytics | `/dashboard/monthly-trends` | Monthly spending trends |
+| Budgets | `/budgets` | Create, read, update and delete |
 
-Protected endpoints require a valid JWT access token in the Authorization header:
+Protected endpoints require a valid JWT token:
 
 ```http
 Authorization: Bearer YOUR_JWT_TOKEN
 ```
+
+## Validation and Security
+
+- Passwords are hashed before being stored.
+- JWT authentication protects private API routes.
+- User-owned records are accessed within the authenticated user's scope.
+- Input validation is applied to relevant operations.
+- Environment variables hold sensitive configuration.
+- Invalid and unauthorized requests are handled by backend middleware.
 
 ## Testing
 
@@ -188,40 +219,22 @@ cd server
 npm test
 ```
 
-API functionality can also be tested using Postman.
+API endpoints can also be tested using Postman.
 
 Important test scenarios include:
 
-- Authentication and invalid token handling.
+- Successful and unsuccessful authentication.
+- Invalid or missing JWT tokens.
 - Expense CRUD operations.
-- Budget CRUD operations and duplicate rejection.
-- Budget calculations.
+- Budget CRUD operations.
+- Budget calculation and duplicate rejection.
 - Unauthorized access prevention.
 - User data isolation.
-- Invalid expense input validation.
+- Invalid expense input.
 
-## Security Considerations
+## Future Enhancements
 
-- Passwords are hashed before storage.
-- Protected API routes require JWT authentication.
-- User-owned records are scoped to the authenticated account.
-- Input validation is applied to relevant operations.
-- Environment variables are used for sensitive configuration.
-
-## Future Improvements
-
-- Export expenses to CSV.
-- Add recurring expense support.
-- Add financial reports and advanced analytics.
-- Add savings goals and financial insights.
-- Deploy the application for public access.
-
-## Author
-
-**Charan**
-
-GitHub: [@its-Charan-10](https://github.com/its-Charan-10)
-
----
-
-*SpendWise — Track your spending. Manage your budget. Make informed financial decisions.*
+- CSV expense export.
+- Recurring expense tracking.
+- Savings goals.
+- Advanced financial reports.
