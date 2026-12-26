@@ -1,70 +1,119 @@
 # SpendWise – Personal Expense Management System
 
-A full-stack personal finance management application built using the MERN stack. SpendWise enables users to manage daily expenses, set monthly category-wise budgets, and analyze their spending habits through an interactive dashboard.
+SpendWise is a full-stack personal expense management application built using the MERN stack. It helps users record and manage expenses, organize spending by category, set monthly budgets, and understand their spending patterns through an analytics dashboard.
 
-## Overview
+The application provides user authentication, expense management, budget tracking, and visual financial insights through a responsive interface.
 
-Managing personal expenses manually makes it difficult to understand spending patterns and stay within budget limits.
-
-SpendWise addresses this problem by providing a centralized platform where authenticated users can record transactions, monitor budgets, and visualize financial activity.
-
-## Key Features
+## Features
 
 ### 1. User Authentication
 - User registration and login.
 - JWT-based authentication.
 - Password hashing using bcrypt.
-- Protected frontend routes and backend APIs.
+- Protected API endpoints.
 - User-specific data access.
 
 ### 2. Expense Management
-- Add, view, update and delete expenses.
-- Organize transactions by category.
-- Store expense descriptions, amounts, dates and payment methods.
-- View recent transactions.
+- Add new expenses.
+- View recorded expenses.
+- Update existing expenses.
+- Delete expenses.
+- Organize expenses by category.
+- Validate expense inputs.
 
-### 3. Financial Dashboard
-- Total expense calculation.
-- Transaction count and average transaction value.
-- Category-wise spending visualization.
-- Monthly expense trends.
-- Recent transaction overview.
-
-### 4. Budget Management
-- Create monthly budgets for expense categories.
-- Track actual spending against budget limits.
-- Calculate remaining budget and spending percentage.
-- Update and delete budgets.
+### 3. Budget Management
+- Create monthly category budgets.
+- View existing budgets.
+- Update budget limits.
+- Delete budgets.
 - Prevent duplicate budgets for the same category and period.
+- Calculate spending against budget limits.
 
-### 5. Profile
-- View registered user information.
-- Access account details.
+### 4. Analytics Dashboard
+- View total expenses.
+- View transaction count.
+- Calculate average transaction amount.
+- Analyze expenses by category.
+- View monthly spending trends.
+- Visualize financial information using charts.
+
+### 5. Security and Validation
+- JWT authentication middleware.
+- Password hashing with bcrypt.
+- Request validation using Zod.
+- Protected routes.
+- User-specific database queries.
+- Centralized error handling.
+- Security headers using Helmet.
+- API rate limiting for authentication endpoints.
+
+---
 
 ## Technology Stack
 
 | Layer | Technologies |
 |---|---|
-| Frontend | React.js, Vite, CSS |
+| Frontend | React.js, JavaScript, HTML, CSS |
+| Build Tool | Vite |
 | Backend | Node.js, Express.js |
 | Database | MongoDB |
 | ODM | Mongoose |
-| Authentication | JSON Web Tokens (JWT), bcrypt |
-| API Communication | Axios, REST APIs |
-| Data Visualization | Recharts |
+| Authentication | JSON Web Token (JWT) |
+| Password Security | bcryptjs |
+| Validation | Zod |
 | API Testing | Postman |
 | Automated Testing | Node.js Test Runner, Supertest |
+| Charts | Recharts |
+| HTTP Client | Axios |
+| Icons | Lucide React |
+| Version Control | Git and GitHub |
+
+---
 
 ## Application Architecture
 
-SpendWise follows a client-server architecture:
+SpendWise follows a client-server architecture.
 
-1. React frontend provides the user interface.
-2. Axios communicates with the Express REST API.
-3. Express routes and controllers process requests.
-4. JWT middleware protects authenticated endpoints.
-5. Mongoose models interact with MongoDB.
-6. MongoDB stores user, expense and budget information.
+```text
+                 SpendWise
+                     |
+          +----------+----------+
+          |                     |
+      Frontend                Backend
+       React.js              Node.js
+          |                     |
+        Vite                 Express.js
+          |                     |
+       Axios              Middleware
+          |                     |
+          +---------- API ------+
+                                |
+                         Controllers
+                                |
+                           Mongoose
+                                |
+                            MongoDB
+```
+
+### Architecture Overview
+
+**Frontend**
+- React components manage the user interface.
+- React Router handles application navigation.
+- Axios communicates with backend APIs.
+- Recharts displays financial analytics.
+
+**Backend**
+- Express.js handles HTTP requests.
+- Routes define API endpoints.
+- Controllers implement application logic.
+- Middleware handles authentication, validation, and errors.
+
+**Database**
+- MongoDB stores user, expense, and budget information.
+- Mongoose provides schemas, models, and database operations.
+
+---
 
 ## Project Structure
 
@@ -73,16 +122,16 @@ SpendWise/
 │
 ├── client/
 │   ├── public/
-│   └── src/
-│       ├── assets/
-│       ├── components/
-│       ├── context/
-│       ├── hooks/
-│       ├── pages/
-│       ├── services/
-│       ├── styles/
-│       ├── App.jsx
-│       └── main.jsx
+│   ├── src/
+│   │   ├── components/
+│   │   ├── pages/
+│   │   ├── services/
+│   │   ├── context/
+│   │   ├── assets/
+│   │   └── ...
+│   ├── .env
+│   ├── package.json
+│   └── vite.config.js
 │
 ├── server/
 │   ├── src/
@@ -95,41 +144,64 @@ SpendWise/
 │   │   ├── validators/
 │   │   ├── app.js
 │   │   └── server.js
+│   │
 │   ├── tests/
-│   └── .env.example
+│   │   ├── authValidator.test.js
+│   │   └── health.test.js
+│   │
+│   ├── .env
+│   └── package.json
 │
 ├── api-testing/
+│
 ├── src/
+│
 ├── .gitignore
 ├── package.json
 └── README.md
 ```
 
-## Getting Started
+---
+
+## Installation and Setup
 
 ### Prerequisites
 
+Install the following before running the application:
+
 - Node.js and npm
-- MongoDB Atlas account or local MongoDB instance
+- MongoDB or MongoDB Atlas account
 - Git
 
-### 1. Clone the repository
+### 1. Clone the Repository
 
 ```bash
 git clone https://github.com/its-Charan-10/Spendwise.git
+```
+
+Navigate to the project directory:
+
+```bash
 cd Spendwise
 ```
 
-### 2. Install backend dependencies
+### 2. Backend Setup
+
+Navigate to the server directory:
 
 ```bash
 cd server
+```
+
+Install dependencies:
+
+```bash
 npm install
 ```
 
-Create a `.env` file inside the `server` directory using the provided `.env.example` as a reference.
+Create a `.env` file inside the `server` directory.
 
-Example configuration:
+Add the following configuration:
 
 ```env
 PORT=5000
@@ -138,103 +210,18 @@ JWT_SECRET=your_secure_jwt_secret
 CLIENT_URL=http://localhost:5173
 ```
 
-Use your own MongoDB connection string and a strong JWT secret. Never commit actual environment files or credentials.
+Replace the MongoDB connection string and JWT secret with your own values.
 
-### 3. Install frontend dependencies
-
-Open another terminal at the project root:
-
-```bash
-cd client
-npm install
-```
-
-Create a `client/.env` file:
-
-```env
-VITE_API_URL=http://localhost:5000/api
-```
-
-### 4. Start the backend
-
-From the `server` directory:
+Start the backend development server:
 
 ```bash
 npm run dev
 ```
 
-The backend runs on port `5000` by default.
-
-### 5. Start the frontend
-
-From the `client` directory:
-
-```bash
-npm run dev
-```
-
-Open the Vite development URL, normally:
+The backend runs at:
 
 ```text
-http://localhost:5173
+http://localhost:5000
 ```
 
-## API Overview
-
-API base URL:
-
-```text
-http://localhost:5000/api
-```
-
-| Module | Endpoint | Operations |
-|---|---|---|
-| Authentication | `/auth` | Registration, login and user authentication |
-| Expenses | `/expenses` | Create, read, update and delete |
-| Dashboard | `/dashboard/summary` | Financial summary |
-| Monthly Analytics | `/dashboard/monthly-trends` | Monthly spending trends |
-| Budgets | `/budgets` | Create, read, update and delete |
-
-Protected endpoints require a valid JWT token:
-
-```http
-Authorization: Bearer YOUR_JWT_TOKEN
-```
-
-## Validation and Security
-
-- Passwords are hashed before being stored.
-- JWT authentication protects private API routes.
-- User-owned records are accessed within the authenticated user's scope.
-- Input validation is applied to relevant operations.
-- Environment variables hold sensitive configuration.
-- Invalid and unauthorized requests are handled by backend middleware.
-
-## Testing
-
-Run backend automated tests:
-
-```bash
-cd server
-npm test
-```
-
-API endpoints can also be tested using Postman.
-
-Important test scenarios include:
-
-- Successful and unsuccessful authentication.
-- Invalid or missing JWT tokens.
-- Expense CRUD operations.
-- Budget CRUD operations.
-- Budget calculation and duplicate rejection.
-- Unauthorized access prevention.
-- User data isolation.
-- Invalid expense input.
-
-## Future Enhancements
-
-- CSV expense export.
-- Recurring expense tracking.
-- Savings goals.
-- Advanced financial reports.
+### 3
